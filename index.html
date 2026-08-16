@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Selim_Besh — заказ ткани</title>
+    <style>
+        /* ——— ОБНУЛЕНИЕ И ШРИФТ ——— */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Playfair Display', serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            background: url('https://images.unsplash.com/photo-1601723915811-9c27f8d5d2b0?w=1600&q=80') center/cover no-repeat fixed;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(20, 12, 8, 0.45);
+            backdrop-filter: blur(1px);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 248, 242, 0.15);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-radius: 48px;
+            padding: 40px 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 215, 180, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            animation: floatIn 1s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: all 0.3s;
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(60px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 {
+            font-size: 38px;
+            font-weight: 600;
+            color: #fff6ef;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 4px;
+        }
+        h1 span {
+            font-weight: 200;
+            font-style: italic;
+            color: #fadbc0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 240, 230, 0.8);
+            font-size: 15px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid rgba(255, 215, 180, 0.2);
+            padding-bottom: 16px;
+        }
+
+        .group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 14px;
+            color: #fff0e6;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 215, 180, 0.25);
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 400;
+            color: #fffaf5;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            appearance: none;
+        }
+
+        select option {
+            background: #2a1f18;
+            color: #f5e6dc;
+        }
+
+        select:hover, input:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 210, 170, 0.6);
+            transform: scale(1.01);
+        }
+
+        select:focus, input:focus {
+            border-color: #f6c9b0;
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 4px rgba(246, 201, 176, 0.15);
+            transform: scale(1.02);
+        }
+
+        /* Стили для поля ручного ввода ткани */
+        .fabric-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .fabric-input-row select {
+            flex: 1;
+        }
+
+        .fabric-input-row input {
+            flex: 1;
+            cursor: text;
+        }
+
+        .season-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .season-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 215, 180, 0.15);
+            border-radius: 60px;
+            color: #f5e6dc;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .season-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .season-btn.active {
+            background: rgba(246, 201, 176, 0.25);
+            border-color: #f6c9b0;
+            box-shadow: 0 0 20px rgba(246, 201, 176, 0.15);
+            color: #fff;
+        }
+
+        .season-btn.winter { border-color: rgba(100, 200, 255, 0.3); }
+        .season-btn.spring { border-color: rgba(100, 255, 150, 0.3); }
+        .season-btn.summer { border-color: rgba(255, 200, 50, 0.3); }
+        .season-btn.autumn { border-color: rgba(255, 150, 50, 0.3); }
+
+        .season-btn.winter.active { background: rgba(100, 200, 255, 0.2); border-color: #64c8ff; }
+        .season-btn.spring.active { background: rgba(100, 255, 150, 0.2); border-color: #64ff96; }
+        .season-btn.summer.active { background: rgba(255, 200, 50, 0.2); border-color: #ffc832; }
+        .season-btn.autumn.active { background: rgba(255, 150, 50, 0.2); border-color: #ff9632; }
+
+        .btn-whatsapp {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #25D366, #1ebe5a);
+            color: white;
+            border: none;
+            border-radius: 80px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 8px 30px rgba(37, 211, 102, 0.3);
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-whatsapp::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            transform: scale(0.8);
+        }
+
+        .btn-whatsapp:hover::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(37, 211, 102, 0.45);
+            background: linear-gradient(135deg, #30d96e, #1d9e4a);
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-whatsapp span {
+            font-size: 26px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 300;
+            color: rgba(255, 235, 220, 0.4);
+            margin-top: 18px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 28px 18px; }
+            h1 { font-size: 28px; }
+            .btn-whatsapp { font-size: 17px; padding: 15px; }
+            .fabric-input-row { flex-direction: column; }
+            .season-btn { min-width: 60px; font-size: 12px; padding: 10px; }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 215, 180, 0.3); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>✦ Selim_<span>Besh</span></h1>
+    <p class="subtitle">создайте ваш идеальный образ</p>
+
+    <!-- Цвет -->
+    <div class="group">
+        <label>🎨 цвет ткани</label>
+        <select id="color">
+            <option value="белый">Белый</option>
+            <option value="чёрный" selected>Чёрный</option>
+            <option value="бежевый">Бежевый</option>
+            <option value="синий">Синий</option>
+            <option value="бордовый">Бордовый</option>
+            <option value="серый">Серый</option>
+            <option value="другой">✨ Другой (впишите ниже)</option>
+        </select>
+        <input type="text" id="customColor" placeholder="Введите цвет..." style="display:none; margin-top:10px;" />
+    </div>
+
+    <!-- Вид ткани -->
+    <div class="group">
+        <label>🧶 вид ткани</label>
+        <div class="fabric-input-row">
+            <select id="fabric">
+                <option value="хлопок">Хлопок</option>
+                <option value="лён">Лён</option>
+                <option value="шёлк">Шёлк</option>
+                <option value="шерсть">Шерсть</option>
+                <option value="вискоза">Вискоза</option>
+                <option value="custom">✏️ Свой вариант</option>
+            </select>
+            <input type="text" id="customFabric" placeholder="Введите ткань..." style="display:none;" />
+        </div>
+    </div>
+
+    <!-- Сезон -->
+    <div class="group">
+        <label>🌤️ сезон</label>
+        <div class="season-buttons">
+            <button class="season-btn winter" data-season="зимнее">❄️ Зимнее</button>
+            <button class="season-btn spring" data-season="весеннее">🌸 Весеннее</button>
+            <button class="season-btn summer" data-season="летнее">☀️ Летнее</button>
+            <button class="season-btn autumn" data-season="осеннее">🍂 Осеннее</button>
+        </div>
+    </div>
+
+    <!-- Изделие — свободный ввод -->
+    <div class="group">
+        <label>👗 что шьём?</label>
+        <input type="text" id="product" placeholder="Например: платье, пальто, костюм..." value="платье" />
+        <div style="color:rgba(255,235,220,0.5); font-size:12px; margin-top:6px; padding-left:10px;">впишите любое изделие</div>
+    </div>
+
+    <!-- Допы -->
+    <div class="group">
+        <label>➕ дополнительные услуги</label>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:400; font-size:14px; color:#f5e6dc; background:rgba(255,255,255,0.05); padding:8px 16px 8px 12px; border-radius:60px; border:1px solid rgba(255,215,180,0.12); transition:all 0.25s ease; cursor:pointer; text-transform:none; backdrop-filter:blur(4px);">
+                <input type="checkbox" class="extra" /> Подкладка
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:400; font-size:14px; color:#f5e6dc; background:rgba(255,255,255,0.05); padding:8px 16px 8px 12px; border-radius:60px; border:1px solid rgba(255,215,180,0.12); transition:all 0.25s ease; cursor:pointer; text-transform:none; backdrop-filter:blur(4px);">
+                <input type="checkbox" class="extra" /> Карманы
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:400; font-size:14px; color:#f5e6dc; background:rgba(255,255,255,0.05); padding:8px 16px 8px 12px; border-radius:60px; border:1px solid rgba(255,215,180,0.12); transition:all 0.25s ease; cursor:pointer; text-transform:none; backdrop-filter:blur(4px);">
+                <input type="checkbox" class="extra" /> Пуговицы
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:400; font-size:14px; color:#f5e6dc; background:rgba(255,255,255,0.05); padding:8px 16px 8px 12px; border-radius:60px; border:1px solid rgba(255,215,180,0.12); transition:all 0.25s ease; cursor:pointer; text-transform:none; backdrop-filter:blur(4px);">
+                <input type="checkbox" class="extra" /> Другое (впишите в комментарий)
+            </label>
+        </div>
+    </div>
+
+    <!-- Комментарий -->
+    <div class="group">
+        <label>💬 комментарий к заказу</label>
+        <input type="text" id="comment" placeholder="Ваши пожелания, размеры, детали..." />
+    </div>
+
+    <!-- Кнопка WhatsApp -->
+    <button class="btn-whatsapp" id="whatsappBtn">
+        <span>📲</span> Отправить заказ в WhatsApp
+    </button>
+    <div class="footer">нажмите — и заказ будет готов к отправке</div>
+</div>
+
+<script>
+    (function() {
+        const colorEl = document.getElementById('color');
+        const customColorEl = document.getElementById('customColor');
+        const fabricEl = document.getElementById('fabric');
+        const customFabricEl = document.getElementById('customFabric');
+        const productEl = document.getElementById('product');
+        const commentEl = document.getElementById('comment');
+        const extraCheckboxes = document.querySelectorAll('.extra');
+        const seasonBtns = document.querySelectorAll('.season-btn');
+
+        const PHONE = '79635817050';
+
+        let selectedSeason = '';
+
+        // ——— Сезон ———
+        seasonBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                seasonBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedSeason = this.getAttribute('data-season');
+            });
+        });
+        // Выбираем "Летнее" по умолчанию
+        document.querySelector('.season-btn.summer').classList.add('active');
+        selectedSeason = 'летнее';
+
+        // ——— Цвет ———
+        colorEl.addEventListener('change', function() {
+            if (this.value === 'другой') {
+                customColorEl.style.display = 'block';
+                customColorEl.focus();
+            } else {
+                customColorEl.style.display = 'none';
+            }
+        });
+
+        // ——— Ткань ———
+        fabricEl.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customFabricEl.style.display = 'block';
+                customFabricEl.focus();
+            } else {
+                customFabricEl.style.display = 'none';
+            }
+        });
+
+        // ——— Отправка в WhatsApp ———
+        document.getElementById('whatsappBtn').addEventListener('click', function() {
+            // Цвет
+            let color = colorEl.value;
+            if (color === 'другой') {
+                color = customColorEl.value.trim() || 'Не указан';
+            }
+
+            // Ткань
+            let fabric = '';
+            if (fabricEl.value === 'custom') {
+                fabric = customFabricEl.value.trim() || 'Свой вариант (не указан)';
+            } else {
+                fabric = fabricEl.options[fabricEl.selectedIndex].textContent.trim();
+            }
+
+            const product = productEl.value.trim() || 'Не указано';
+            const comment = commentEl.value.trim() || 'Нет';
+
+            // Допы
+            let extrasList = [];
+            extraCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    const label = cb.parentElement.textContent.trim();
+                    if (label !== 'Другое (впишите в комментарий)') {
+                        extrasList.push(label);
+                    } else {
+                        extrasList.push('Другое (уточнить в переписке)');
+                    }
+                }
+            });
+
+            const message =
+`🧵 *НОВЫЙ ЗАКАЗ В АТЕЛЬЕ SELIM_BESH*
+
+🎨 Цвет ткани: ${color}
+🧶 Вид ткани: ${fabric}
+🌤️ Сезон: ${selectedSeason}
+👗 Изделие: ${product}
+➕ Дополнительно: ${extrasList.length ? extrasList.join(', ') : 'Нет'}
+💬 Комментарий: ${comment}
+
+📩 Клиент ждёт расчёт!`;
+
+            window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`, '_blank');
+        });
+    })();
+</script>
+
+</body>
+</html>
